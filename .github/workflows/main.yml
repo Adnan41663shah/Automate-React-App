@@ -1,21 +1,45 @@
-name: build react app
+name: React Build Pipeline
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
+  pull_request:
 
 jobs:
-  build-react-app:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6.0.2
-      - name: setup Nodejs
-        uses: actions/setup-node@v6.2.0
+      # 1️⃣ Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2️⃣ Setup Node
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 24.x
-      - name: Install Dependencies
+          node-version: 20
+
+      # 3️⃣ Cache node_modules
+      - name: Cache node modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      # 4️⃣ Install dependencies
+      - name: Install dependencies
         run: npm install
-      - name: build react app
+
+      # 5️⃣ Build React app
+      - name: Build project
         run: npm run build
-      
+
+      # 6️⃣ Upload build artifact
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: react-build
+          path: build

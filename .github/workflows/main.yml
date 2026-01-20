@@ -1,0 +1,21 @@
+name: build react app
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-react-app:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - name: setup Nodejs
+        uses: actions/setup-node@v6.2.0
+        with:
+          node-version: 24.x
+      - name: Install Dependencies
+        run: npm install
+      - name: build react app
+        run: npm run build
+      
